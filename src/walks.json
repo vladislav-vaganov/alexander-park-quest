@@ -1,0 +1,129 @@
+[
+  {
+    "id": "chinese",
+    "name": "Большой Китайский мост",
+    "subtitle": "Напротив Екатерининского дворца",
+    "stopIds": [
+      "big-chinese",
+      "canal",
+      "mushroom",
+      "cross",
+      "little-caprice",
+      "village",
+      "small-chinese",
+      "theatre",
+      "dragon",
+      "parnassus",
+      "lime",
+      "curtain"
+    ]
+  },
+  {
+    "id": "palace",
+    "name": "Александровский дворец",
+    "subtitle": "Со стороны Дворцовой улицы",
+    "stopIds": [
+      "pond",
+      "palace",
+      "kitchen",
+      "kitchen-pond",
+      "hanging",
+      "curtain",
+      "lime",
+      "parnassus",
+      "sluice",
+      "children",
+      "white",
+      "ruins"
+    ]
+  },
+  {
+    "id": "lyceum",
+    "name": "У Лицея",
+    "subtitle": "Со стороны Лицейской арки",
+    "stopIds": [
+      "hanging",
+      "curtain",
+      "lime",
+      "parnassus",
+      "theatre",
+      "cross",
+      "small-chinese",
+      "mushroom",
+      "canal",
+      "big-chinese",
+      "kitchen-pond"
+    ]
+  },
+  {
+    "id": "pink",
+    "name": "Розовая караулка",
+    "subtitle": "Напротив института Турнера",
+    "stopIds": [
+      "lilac",
+      "caprice",
+      "village",
+      "little-caprice",
+      "cross",
+      "small-chinese",
+      "mushroom",
+      "theatre",
+      "dragon",
+      "chapelle",
+      "grotto"
+    ]
+  },
+  {
+    "id": "farm",
+    "name": "Фермская дорога",
+    "subtitle": "У Арсенальной просеки",
+    "stopIds": [
+      "farm",
+      "ruins",
+      "white",
+      "children",
+      "sluice",
+      "dragon",
+      "arsenal",
+      "spring",
+      "bridge",
+      "lower",
+      "stable"
+    ]
+  },
+  {
+    "id": "spruce",
+    "name": "Елевая аллея",
+    "subtitle": "Со стороны посёлка Александровская",
+    "stopIds": [
+      "spruce",
+      "lamas",
+      "bridge",
+      "upper",
+      "spring",
+      "arsenal",
+      "stable",
+      "lower",
+      "dam",
+      "guard"
+    ]
+  },
+  {
+    "id": "chamber",
+    "name": "Напротив Ратной палаты",
+    "subtitle": "Сезонный вход с 24 апреля по 17 октября",
+    "stopIds": [
+      "ruins",
+      "white",
+      "pond",
+      "palace",
+      "children",
+      "sluice",
+      "dragon",
+      "parnassus",
+      "arsenal",
+      "farm",
+      "stable"
+    ]
+  }
+]

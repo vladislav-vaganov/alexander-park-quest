@@ -1,0 +1,139 @@
+import { createRoot } from 'react-dom/client'
+import { useMemo, useRef, useState } from 'react'
+import { ArrowDown, ArrowRight, ArrowUp, BookOpen, Check, ChevronRight, CircleCheck, Compass, Award, ExternalLink, Flag, Lightbulb, MapPinned, RotateCcw, Route, X } from 'lucide-react'
+import '@fontsource-variable/golos-text'
+import '@fontsource-variable/lora'
+import '@fontsource-variable/lora/wght-italic.css'
+import './app.css'
+import { gates, getRoute, places, type Gate } from './park'
+import { useJournal } from './journal'
+import { QuestMap } from './QuestMap'
+import { Nature } from './Nature'
+
+import { Finale } from './Finale'
+
+function jump(id: string) {
+  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({block:'start'}))
+}
+
+function App() {
+  const { journal, update, toggle, reset } = useJournal()
+  const { found, seen, awards } = journal
+  const [choosing, setChoosing] = useState(false)
+  const [walk, setWalk] = useState(0)
+  const modal = useRef<HTMLDialogElement>(null)
+  const active = gates.find(g => g.id === journal.gate)
+  const gate = choosing ? null : active ?? null
+  const route = useMemo(() => gate ? getRoute(gate) : [], [gate])
+  const place = route.find(p => p.id === journal.selected) ?? route[0]
+  const index = route.indexOf(place)
+  const count = route.filter(stop => found.includes(stop.id)).length
+  const done = place && found.includes(place.id)
+  const next = [...route.slice(index+1), ...route.slice(0,index)].find(stop => !found.includes(stop.id))
+  function choose(g: Gate) {
+    const first = g.stopIds[0]
+    update(prev => ({ ...prev, gate:g.id, selected:g.id === prev.gate ? prev.selected ?? first : first }))
+    setChoosing(false)
+    jump('route')
+  }
+  function select(id: string) {
+    update(prev => ({...prev, selected:id}))
+    jump(matchMedia('(max-width: 800px)').matches ? 'task' : 'explore')
+  }
+  function startOver() {
+    reset()
+    setWalk(value => value + 1)
+    setChoosing(false)
+    modal.current?.close()
+    history.replaceState(null, '', location.pathname + location.search)
+    window.scrollTo(0,0)
+  }
+  return <>
+    <header id="top">
+      <div className="mast wrap">
+        <a className="logo" href="#top"><img src="./gate.svg" alt="" width="43" height="43" />Царское Село</a>
+        <nav aria-label="Разделы квеста">
+          <a href="#route"><Route size={18}/>Маршрут</a>
+          <a href="#nature"><BookOpen size={18}/>Природа парка</a>
+        </nav>
+        <button className="restart" onClick={()=>modal.current?.showModal()}><RotateCcw size={16}/>Начать заново</button>
+      </div>
+      <div className="cover wrap">
+        <img className="panorama" alt="Акварельная прогулка по Драконову мосту." src="./park.jpg" fetchPriority="high"/>
+        <div className="cover-copy">
+          <span className="overline"><Compass size={18}/>Семейный квест · Пушкин</span>
+          <h1>Александровский <em>парк</em></h1>
+          <p>Ищите драконов, разгадывайте секреты дворца и собирайте находки на прогулке по парку.</p>
+          <a href="#route" className="solid">{active && !choosing ? 'Продолжить прогулку' : 'Выбрать вход'}<ArrowDown size={18}/></a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="route" className="wrap">
+        {gate ? <div className="section-lead">
+          <div><span className="overline"><Route size={17}/>Кольцевой маршрут</span><h2>{gate.name}</h2></div>
+          <button className="outline" onClick={()=>{setChoosing(true);jump('route')}}>Сменить вход<RotateCcw size={15}/></button>
+        </div> : <div className="section-lead">
+          <div><span className="overline"><MapPinned size={17}/>Начало маршрута</span><h2>Где вы вошли в парк?</h2></div>
+          {active && <button className="outline" onClick={()=>choose(active)}>К прогулке<ArrowRight size={17}/></button>}
+        </div>}
+        {gate && <div className="track" role="status">
+          <span>{count === route.length ? 'Все места найдены!' : 'Найдено мест'} <b>{count} из {route.length}</b></span>
+          <progress value={count} max={route.length}/>
+          <span>Всего в парке <b>{found.length} из {places.length}</b></span>
+        </div>}
+        {gate?.id === 'chamber' && <p className="season">Вход открыт с 24 апреля по 17 октября. <a href="https://tzar.ru/visitors/workinhours/alexanderpark" target="_blank" rel="noreferrer">Расписание музея</a></p>}
+        <div id="explore" className={gate ? 'explore walking' : 'explore choosing'}>
+          {!gate && <div className="gates">
+            <p>Выберите вход на карте или в списке. Каждый маршрут ведёт обратно к началу. Найдите все места по пути, чтобы открыть финальную загадку.</p>
+            {gates.map((g, i) => <button key={g.id} className="gate" onClick={()=>choose(g)}>
+              <span className="symbol">{i+1}</span>
+              <span><strong>{g.name}</strong><small>{g.subtitle}</small></span>
+              <span className="amount">{awards.includes(g.id) ? <><Award size={16}/> Пройден</> : g.stopIds.length + ' точек'}</span><ChevronRight size={18}/>
+            </button>)}
+          </div>}
+          <div className="map-side">
+            <div className="map-box"><QuestMap gate={gate} route={route} selected={place?.id ?? null} found={found} onGate={choose} onSelect={select}/></div>
+            {gate && <p className="map-note">Рыжий пунктир ведёт по дорожкам и мостам обратно к вашему входу. Тонкие линии соединяют номера с местами остановок.</p>}
+          </div>
+          {gate && place && <article id="task" key={place.id} className="task-card">
+            <div className="task-top"><span className="overline">Остановка {index+1} из {route.length}</span><a href="#stops">Все остановки</a></div>
+            <h3>{place.title}</h3>
+            <div className="challenge">
+              <strong><Compass size={18}/>Задание</strong><p>{place.mission}</p>
+              <details><summary><Lightbulb size={16}/>Подсказка</summary><p>{place.hint}</p></details>
+            </div>
+            <div className="task-buttons"><button className={done ? 'outline checked' : 'solid'} aria-pressed={done} onClick={()=>toggle('found',place.id)}>
+              {done ? <CircleCheck size={18}/> : <Check size={18}/>}{done ? 'Место найдено' : 'Отметить место'}
+            </button>
+            {done && next && <button className="next" onClick={()=>select(next.id)}>Дальше<ArrowRight size={17}/></button>}
+            </div>
+            {count === route.length && <Finale key={gate.id} gate={gate} won={awards.includes(gate.id)}
+              onWin={() => update(prev => ({ ...prev, awards: [...new Set([...prev.awards, gate.id])] }))} />}
+            <h4>История места</h4>
+            {place.story.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            <div className="sources">{place.sources.map((link,i)=><a href={link} target="_blank" rel="noreferrer" key={link}>Источник{place.sources.length>1 ? ' '+(i+1) : ''}<ExternalLink size={12}/></a>)}</div>
+            <div className="stepper"><a href="#explore"><MapPinned size={16}/>К карте</a>
+            {index < route.length-1 ? <button className="next" onClick={()=>select(route[index+1].id)}>Следующая точка<ArrowRight size={16}/></button> : <a href="#stops">К финишу<Flag size={16}/></a>}</div>
+          </article>}
+        </div>
+        {gate && <section id="stops"><h3>Остановки маршрута</h3>
+          <ol>{route.map((stop,i)=><li key={stop.id}><button onClick={()=>select(stop.id)} aria-current={place?.id===stop.id ? 'step' : undefined}>
+            <span className={found.includes(stop.id)?'num hit':'num'}>{found.includes(stop.id)?<Check size={16} aria-label="Найдено"/>:i+1}</span>{stop.title}<ChevronRight size={16}/></button></li>)}</ol>
+          <div className="finish"><Flag size={18}/>Возвращайтесь к месту старта по пунктиру.
+            <a href="#explore">К карте</a></div>
+        </section>}
+      </section>
+      <div className="wrap guide-wrap"><Nature key={walk} seen={seen} onToggle={id=>toggle('seen',id)}/></div>
+    </main>
+    <footer><div className="wrap"><span>Александровский парк · Пушкин</span><a href="#top">Наверх<ArrowUp size={16}/></a></div></footer>
+    <dialog ref={modal} aria-labelledby="restart-title">
+      <button className="close" aria-label="Закрыть" onClick={()=>modal.current?.close()}><X size={20}/></button>
+      <h3 id="restart-title">Начать заново?</h3>
+      <p>Все отметки и награды этого парка исчезнут. Вы снова сможете выбрать вход.</p>
+      <div className="task-buttons"><button className="outline" onClick={()=>modal.current?.close()}>Отмена</button><button className="solid" onClick={startOver}>Начать заново</button></div>
+    </dialog>
+  </>
+}
+
+createRoot(document.getElementById('root')!).render(<App />)
